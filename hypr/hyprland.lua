@@ -1,5 +1,5 @@
 
-terminal    = os.getenv("HYPR_TERMINAL") or "ghostty"
+terminal    = "ghostty"
 fileManager = "nautilus"
 browser     = "omarchy-launch-browser"
 editor      = terminal .. " -e nvim"

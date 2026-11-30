@@ -4,8 +4,7 @@ set -e
 
 export GDK_SCALE=2
 export EDITOR=nvim
-export TERMINAL=alacritty
-export HYPR_TERMINAL=alacritty
+export TERMINAL=ghostty
 export XDG_CURRENT_DESKTOP=Hyprland
 export XDG_SESSION_DESKTOP=Hyprland
 export XDG_SESSION_TYPE=wayland

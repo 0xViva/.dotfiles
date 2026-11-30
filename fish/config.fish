@@ -80,3 +80,4 @@ end
 
 # opencode
 fish_add_path /home/ajg/.opencode/bin
+alias ocm 'opencode mini'

@@ -26,12 +26,27 @@ hl.window_rule({
     center = true,
 })
 
-hl.workspace_rule({ workspace = "1", monitor = "DP-1", default = true, persistent = true })
-
 hl.workspace_rule({ workspace = "2", monitor = "DP-2", default = true, persistent = true })
 
--- Laptop panel. Only one workspace per monitor may be the default.
-hl.workspace_rule({ workspace = "1", monitor = "eDP-1", default = true, persistent = true })
+-- A workspace can be bound to only one monitor, so workspace 1 follows DP-1
+-- when docked and the laptop panel otherwise. Rebind when outputs change.
+local function bind_workspace_1()
+    local outputs = {}
+    for _, output in ipairs(hl.get_monitors()) do
+        outputs[output.name] = true
+    end
+
+    for _, output in ipairs({ "DP-1", "eDP-1" }) do
+        if outputs[output] then
+            hl.workspace_rule({ workspace = "1", monitor = output, default = true, persistent = true })
+            return
+        end
+    end
+end
+
+bind_workspace_1()
+hl.on("monitor.added", bind_workspace_1)
+hl.on("monitor.removed", bind_workspace_1)
 
 hl.on("workspace.created", function(ws)
     if ws.addressable_name == "special:scratchpad" and ws.is_empty then

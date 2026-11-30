@@ -69,7 +69,7 @@ archmac:
     - hyprland-guiutils
     - sddm
     - noctalia
-    - alacritty
+    - ghostty
     - nautilus
     - obsidian
     - chromium
