@@ -19,4 +19,4 @@ nvim/lua/matugen.lua
 # the desktop. Never commit the credentials.
 obsidian/.obsidian/workspace.json
 obsidian/.obsidian/workspace-mobile.json
-obsidian/.obsidian/plugins/obsidian-livesync/data.json
+obsidian/.obsidian/plugins/obsidian-livesync/data.json*

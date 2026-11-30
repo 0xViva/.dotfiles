@@ -1,7 +1,7 @@
 
 terminal    = "ghostty"
 fileManager = "nautilus"
-browser     = "omarchy-launch-browser"
+browser     = "zen-browser"
 editor      = terminal .. " -e nvim"
 
 mainMod = "SUPER"
