@@ -1,0 +1,5 @@
+# Stowed only on the plain Arch desktop, which serves remote sessions and must
+# stay awake. Noctalia merges root *.toml files alphabetically, so this
+# overrides config.toml; archmac keeps the laptop's idle suspend.
+[idle.behavior.lock-and-suspend]
+enabled = false

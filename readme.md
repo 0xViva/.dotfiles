@@ -61,6 +61,7 @@ Every tracked dir is either stowed above, or deliberate:
 env read by the mount service and `rclone-backup` (secrets live in the
 gitignored `.env`; see `.env.example`). `hypr/` and `noctalia/` are stowed on
 every Arch target; on archmac the hardware layer's own hypr files are adopted
-by stow first.
+by stow first. Plain Arch also stows `noctalia-desktop/`, which disables idle
+suspend on the desktop; archmac keeps its laptop suspend.
 Fresh machine: clone the repo and run setup. The package manager installs fish,
 stow, git, gpg, and mise; setup installs the rest of the CLI tools.

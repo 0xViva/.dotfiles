@@ -45,6 +45,9 @@ arch:
     - git
     - hypr
     - noctalia
+    # Plain Arch desktop serves remote sessions; this overlay disables idle
+    # suspend. archmac keeps its laptop suspend.
+    - noctalia-desktop
     - btop
     - mise
     - opencode

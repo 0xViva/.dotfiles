@@ -44,6 +44,8 @@ for folder in (string split , $STOW_FOLDERS)
             chmod 700 $target; or exit 1
         case hypr
             set target $HOME/.config/hypr
+        case noctalia-desktop
+            set target $HOME/.config/noctalia
         case obsidian
             set target $HOME/obsidian/August
         case systemd

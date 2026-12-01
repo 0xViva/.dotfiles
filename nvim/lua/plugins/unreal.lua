@@ -5,6 +5,7 @@ return {
     -- optional, this registers the Unreal Engine icon to .uproject files
     "nvim-tree/nvim-web-devicons",
   },
+  -- No build_engine(): this engine is an installed (promoted) build, so UBT cannot compile new engine plugin rules; build_plugin() works.
   keys = {
     {
       "<leader>ug",
@@ -42,13 +43,6 @@ return {
       desc = "UnrealEngine: Clean"
     },
     {
-      "<leader>ue",
-      function()
-        require("unrealengine.commands").build_engine()
-      end,
-      desc = "UnrealEngine: Link Plugin - Build Engine"
-    },
-    {
       "<leader>up",
       function()
         require("unrealengine.commands").build_plugin()
@@ -56,11 +50,6 @@ return {
       desc = "UnrealEngine: Build Plugin"
     },
   },
-  -- Optional, this will update and build the Unreal Engine plugin on update
-  build = function()
-    -- Path required to be passed in
-    require("unrealengine.commands").build_engine({ engine_path = "/home/ajg/UnrealEngine" })
-  end,
   opts = {
     auto_generate = true,                      -- Auto generates LSP info when detected in CWD | default: false
     auto_build = true,                         -- Auto builds on save | default: false
