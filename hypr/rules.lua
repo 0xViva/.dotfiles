@@ -26,6 +26,13 @@ hl.window_rule({
     center = true,
 })
 
+hl.window_rule({
+    name       = "cs2-on-dp2",
+    match      = { class = "^(cs2|steam_app_730)$" },
+    monitor    = "DP-2",
+    fullscreen = true,
+})
+
 hl.workspace_rule({ workspace = "2", monitor = "DP-2", default = true, persistent = true })
 
 -- A workspace can be bound to only one monitor, so workspace 1 follows DP-1

@@ -7,6 +7,7 @@ arch:
     - git
     - gnupg
     - openssh
+    - unzip
     - networkmanager
     - bluez
     - bluez-utils
@@ -63,6 +64,7 @@ archmac:
     - pinentry
     - curl
     - fzf
+    - unzip
     - starship
     - neovim
     - hyprland
