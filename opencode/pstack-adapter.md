@@ -61,6 +61,7 @@ Follow the skill with these changes.
 | --- | --- |
 | `.cursor/skills/`, `~/.cursor/skills/` | `.opencode/skills/`, `~/.config/opencode/skills/` |
 | `.cursor/rules/*.mdc`, always-applied rules | an `instructions` entry in `opencode.json` |
+| `~/.cursor/rules/pstack-models.mdc` | `~/.config/opencode/pstack-models.md`, loaded as an instruction |
 | `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>`: read the local copy |
 
 ## Cursor-only features

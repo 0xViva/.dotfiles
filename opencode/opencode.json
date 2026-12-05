@@ -4,23 +4,29 @@
   "model": "opencode-go/deepseek-v4.1-flash#high",
   "lsp": true,
   "theme": "matugen",
-  "skills": ["~/.config/opencode/vendor/cursor-plugins/pstack/skills"],
-  "instructions": [
-    "~/.config/opencode/pstack-adapter.md",
-    "~/.config/opencode/pstack-models.md"
+  "skills": [
+    "~/.config/opencode/vendor/blender-skills/.claude/skills"
   ],
   "experimental": { "todo": true },
   "permissions": [
     { "action": "shell", "resource": "*git* commit", "effect": "deny" },
     { "action": "shell", "resource": "*git* commit *", "effect": "deny" },
-    { "action": "shell", "resource": "*git* merge", "effect": "deny" },
-    { "action": "shell", "resource": "*git* merge *", "effect": "deny" },
-    { "action": "shell", "resource": "*git* cherry-pick*", "effect": "deny" },
-    { "action": "shell", "resource": "*git* revert*", "effect": "deny" },
-    { "action": "shell", "resource": "*git* rebase*", "effect": "deny" },
-    { "action": "shell", "resource": "*git* am *", "effect": "deny" },
-    { "action": "shell", "resource": "*git* pull*", "effect": "deny" },
-    { "action": "shell", "resource": "*git* commit-tree*", "effect": "deny" },
-    { "action": "shell", "resource": "*git* filter-branch*", "effect": "deny" }
-  ]
+  ],
+  "plugins": [
+    "superpowers@git+https://github.com/obra/superpowers.git"
+  ],
+  "mcp": {
+    "servers": {
+      "blender": {
+        "type": "local",
+        "command": [
+          "/home/ajg/.local/bin/blender-mcp",
+          "--transport",
+          "stdio"
+        ],
+        "protocol": "legacy",
+        "disabled": false
+      }
+    }
+  }
 }

@@ -1,7 +1,6 @@
 # Coding Standards
 
 ## Workflow
-1. **Check skills first:** Match the task against available skills before reading code or planning edits. Use `poteto-mode` for multi-step, ambiguous, or multi-file work; skip it for a change you can make in one file without a plan.
 2. **Read before writing:** Inspect immediate callers, exports, tests, and shared utilities before editing.
 3. **Clarify ambiguity:** State assumptions explicitly. If requirements are unclear, ask before writing code. If a simpler approach exists, take it and say so.
 4. **Smallest complete change:** Write the minimum code needed to solve the problem. Use existing codebase helpers and conventions—no speculative abstractions, unrequested features, or new dependencies for trivial tasks.
