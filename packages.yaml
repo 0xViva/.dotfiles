@@ -31,6 +31,7 @@ arch:
     - fuse3
     - openrgb
     - zen-browser-bin
+    - betterbird-bin
   force_stow:
     - fish
     - mise

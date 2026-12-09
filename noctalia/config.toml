@@ -57,6 +57,7 @@ order = [ "default" ]
         "launcher",
         "wallpaper",
         "tray",
+        "mail",
         "notifications",
         "clipboard",
         "bluetooth",
@@ -450,7 +451,7 @@ scale = 1.0
 
 [plugins]
 auto_update = "all"
-enabled = []
+enabled = ["tordex/stdout"]
 
     [[plugins.source]]
     enabled = true
@@ -773,6 +774,17 @@ show_caps_lock = true
 show_num_lock = true
 show_scroll_lock = false
 type = "lock_keys"
+
+[widget.mail]
+type = "tordex/stdout:bar"
+cmd = "BETTERBIRD_PROFILE_DIR=\"$HOME/.thunderbird\" ~/.config/bin/betterbird-unread"
+json = true
+show_glyph = true
+interval = 1
+interval_units = "60"
+
+    [widget.mail.actions]
+    left = "exec ~/.config/bin/betterbird-open"
 
 [widget.media]
 art_size = 16.0

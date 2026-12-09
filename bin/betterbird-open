@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Open Betterbird, preferring a native install and falling back to the Flatpak.
+# The Flatpak uses app id eu.betterbird.Betterbird and keeps its profile under
+# ~/.var/app/eu.betterbird.Betterbird/.thunderbird.
+
+set -euo pipefail
+
+if command -v betterbird >/dev/null 2>&1; then
+    exec betterbird "$@"
+fi
+
+if command -v flatpak >/dev/null 2>&1 &&
+    flatpak info eu.betterbird.Betterbird >/dev/null 2>&1; then
+    exec flatpak run eu.betterbird.Betterbird "$@"
+fi
+
+printf 'betterbird-open: Betterbird is not installed (native or Flatpak)\n' >&2
+exit 1

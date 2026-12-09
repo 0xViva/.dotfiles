@@ -20,3 +20,6 @@ nvim/lua/matugen.lua
 obsidian/.obsidian/workspace.json
 obsidian/.obsidian/workspace-mobile.json
 obsidian/.obsidian/plugins/obsidian-livesync/data.json*
+
+# Superpowers plans/specs are local working notes, not dotfiles config.
+docs/superpowers/

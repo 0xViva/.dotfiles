@@ -82,6 +82,18 @@ install_packages() {
     esac
 }
 
+# A Flatpak Betterbird export and the native AUR package share the same
+# desktop-file id, and Flatpak's export directory precedes /usr/share in
+# XDG_DATA_DIRS. Point the user-level entry at the native file so the launcher
+# opens the native build.
+prefer_native_betterbird() {
+    local native=/usr/share/applications/eu.betterbird.Betterbird.desktop
+    local override="$HOME/.local/share/applications/eu.betterbird.Betterbird.desktop"
+    [[ -f "$native" ]] || return 0
+    mkdir -p "${override%/*}"
+    ln -sfn "$native" "$override"
+}
+
 # rex-sessionizer drives the rex CLI. On Arch, the supported installer adds the
 # Rex repository and package; on macOS the Rex app is the only installer, so
 # there is nothing to do here.
@@ -143,6 +155,7 @@ install_sshd_config() {
 }
 
 install_packages
+prefer_native_betterbird
 # Only the laptop (archmac) leaves the LAN; the desktop keeps its current sshd.
 if [[ "$OS_TYPE" == "archmac" ]]; then
     install_sshd_config

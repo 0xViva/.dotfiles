@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Emit Noctalia stdout-plugin JSON for unread Betterbird/Thunderbird mail.
+#
+# Betterbird shares Thunderbird's profile layout. Each inbox .msf file stores
+# the unread count in its last ^A2 field, in hexadecimal. The helper sums those
+# inbox counts; it does not query IMAP or require Betterbird to be running.
+
+set -euo pipefail
+
+if [[ -n ${BETTERBIRD_PROFILE_DIR:-} ]]; then
+    roots=("$BETTERBIRD_PROFILE_DIR")
+else
+    roots=(
+        "$HOME/.thunderbird"
+        "$HOME/.betterbird"
+        "$HOME/.var/app/eu.betterbird.Betterbird/.thunderbird"
+    )
+fi
+
+declare -A seen=()
+total=0
+
+for root in "${roots[@]}"; do
+    [[ -d $root ]] || continue
+    while IFS= read -r -d '' file; do
+        real=$(realpath -m -- "$file")
+        [[ -n ${seen[$real]:-} ]] && continue
+        seen[$real]=1
+
+        hex=$(grep -aoE '\(\^A2=[0-9A-Fa-f]+\)' -- "$file" 2>/dev/null \
+            | tail -n 1 \
+            | sed -E 's/.*=([0-9A-Fa-f]+)\)/\1/' || true)
+        [[ -n $hex ]] || continue
+        total=$((total + 16#$hex))
+    done < <(find -L "$root" -type f \
+        \( -path '*/Mail/*' -o -path '*/ImapMail/*' \) \
+        -iname 'inbox*.msf' -print0 2>/dev/null || true)
+done
+
+if ((total > 0)); then
+    printf '{"visible":true,"glyph":"mail","text":"%d","fontWeight":"bold","glyphColor":"primary","tips":[["Unread","%d"],["Click","Open Betterbird"]]}\n' \
+        "$total" "$total"
+else
+    printf '{"visible":true,"glyph":"mail","text":"","tips":[["Unread","0"],["Click","Open Betterbird"]]}\n'
+fi
