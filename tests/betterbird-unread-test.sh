@@ -51,18 +51,21 @@ run_and_check() {
     check "$name" "$expected" "$actual"
 }
 
+# Real Betterbird/Thunderbird files declare A2=numMsgs and A3=numNewMsgs.
+# Column ids are assigned per file, so the helper must follow the declaration
+# rather than a fixed id. 0x7b = 123 total messages; only numNewMsgs counts.
 msf() {
     local file=$1
     shift
     mkdir -p "$(dirname -- "$file")"
-    printf '// <!-- <mdb:mork:z v="1.4"/> -->\n<(A1=numMsgs)(A2=numNewMsgs)>\n' >"$file"
+    printf '// <!-- <mdb:mork:z v="1.4"/> -->\n< <(a=c)>\n<(A2=numMsgs)(A3=numNewMsgs)>\n{1:^A0 [1(^A2=7b)(^A7=b384)(^A3=0)]}\n' >"$file"
     for value in "$@"; do
-        printf '<(^A2=%s)>\n' "$value" >>"$file"
+        printf '<(^A3=%s)>\n' "$value" >>"$file"
     done
 }
 
-# Default roots: sum both inbox files, take the last A2 in a file (hex), and
-# ignore non-inbox files. 0x10 = 16, 0x3 = 3, 0xa = 10.
+# Default roots: sum both inbox files, take the last numNewMsgs in a file (hex),
+# and ignore non-inbox files. 0x10 = 16, 0x3 = 3, 0xa = 10.
 home="$tmp/home-default"
 msf "$home/.thunderbird/Profiles/abc.default/ImapMail/imap.example.com/INBOX.msf" 2 10
 msf "$home/.thunderbird/Profiles/abc.default/Mail/pop.example.com/Inbox-1.msf" 3
@@ -104,7 +107,16 @@ msf "$home/.var/app/eu.betterbird.Betterbird/.thunderbird/Profiles/abc.default/I
 run_and_check "Flatpak profile is counted" "$(expected_count 26)" \
     env -u BETTERBIRD_PROFILE_DIR HOME="$home" "$helper"
 
-# A file without an A2 field is ignored; other inboxes still count.
+# Column ids can differ between files: A1=numMsgs / A2=numNewMsgs must still
+# be read through the numNewMsgs declaration. 0x20 = 32 total, 4 unread.
+home="$tmp/home-alt-mapping"
+file="$home/.thunderbird/Profiles/abc.default/ImapMail/imap.example.com/INBOX.msf"
+mkdir -p "$(dirname -- "$file")"
+printf '// <!-- <mdb:mork:z v="1.4"/> -->\n< <(a=c)>\n<(A1=numMsgs)(A2=numNewMsgs)>\n{1:^A0 [1(^A1=20)(^A2=4)]}\n' >"$file"
+run_and_check "numNewMsgs column follows the declaration" "$(expected_count 4)" \
+    env -u BETTERBIRD_PROFILE_DIR HOME="$home" "$helper"
+
+# A file without a numNewMsgs field is ignored; other inboxes still count.
 home="$tmp/home-malformed"
 msf "$home/.thunderbird/Profiles/abc.default/ImapMail/imap.example.com/INBOX.msf" 2
 mkdir -p "$home/.thunderbird/Profiles/abc.default/ImapMail/broken.example.com"

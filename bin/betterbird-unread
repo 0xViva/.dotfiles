@@ -27,7 +27,15 @@ for root in "${roots[@]}"; do
         [[ -n ${seen[$real]:-} ]] && continue
         seen[$real]=1
 
-        hex=$(grep -aoE '\(\^A2=[0-9A-Fa-f]+\)' -- "$file" 2>/dev/null \
+        # Mork assigns column ids per file. Read the numNewMsgs declaration
+        # from the file header instead of assuming it is A2; in real profiles
+        # A2 is numMsgs (the total message count) and A3 is numNewMsgs.
+        col=$(grep -aoE '\(A[0-9A-Fa-f]+=numNewMsgs\)' -- "$file" 2>/dev/null \
+            | tail -n 1 \
+            | sed -E 's/^\((A[0-9A-Fa-f]+)=numNewMsgs\)$/\1/' || true)
+        [[ -n $col ]] || continue
+
+        hex=$(grep -aoE "\(\^${col}=[0-9A-Fa-f]+\)" -- "$file" 2>/dev/null \
             | tail -n 1 \
             | sed -E 's/.*=([0-9A-Fa-f]+)\)/\1/' || true)
         [[ -n $hex ]] || continue
