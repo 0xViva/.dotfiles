@@ -1,0 +1,212 @@
+#!/usr/bin/env bash
+# Install shared Betterbird preferences into the active profile's user.js.
+#
+# betterbird/prefs.js holds portable user_pref lines. betterbird/names.tsv maps
+# email addresses to identity/account labels and SMTP descriptions. The mapping
+# is resolved against the profile's prefs.js by email/username rather than by
+# copying Thunderbird's internal server/identity ids, so the same config works
+# across machines with independently created profiles.
+
+set -euo pipefail
+
+script_path=${BASH_SOURCE[0]}
+while [[ -L $script_path ]]; do
+    link_dir=$(cd -P -- "$(dirname -- "$script_path")" && pwd)
+    script_path=$(readlink -- "$script_path")
+    [[ $script_path == /* ]] || script_path=$link_dir/$script_path
+done
+repo=$(cd -P -- "$(dirname -- "$script_path")/.." && pwd)
+source_dir=$repo/betterbird
+prefs_file=$source_dir/prefs.js
+names_file=$source_dir/names.tsv
+
+[[ -f $prefs_file ]] || {
+    printf 'betterbird-prefs: missing %s\n' "$prefs_file" >&2
+    exit 1
+}
+[[ -f $names_file ]] || {
+    printf 'betterbird-prefs: missing %s\n' "$names_file" >&2
+    exit 1
+}
+
+profile_from_root() {
+    local root=$1
+    local ini=$root/profiles.ini rel
+    [[ -f $ini ]] || return 1
+
+    rel=$(awk '
+        function emit() {
+            if (path == "") return
+            printf "%d %05d %s\n", (def == "1" ? 0 : 1), seq++, path
+            path = ""
+            def = ""
+        }
+        /^\[/ {
+            emit()
+            is_profile = ($0 ~ /^\[Profile[0-9]+\]$/)
+            next
+        }
+        is_profile && /^Path=/ { path = substr($0, 6) }
+        is_profile && /^Default=/ { def = substr($0, 9) }
+        END { emit() }
+    ' "$ini" | sort -n -k1,1 -k2,2 | head -n 1 | cut -d' ' -f3-)
+
+    [[ -n $rel ]] || return 1
+    if [[ $rel == /* ]]; then
+        printf '%s\n' "$rel"
+    else
+        printf '%s\n' "$root/$rel"
+    fi
+}
+
+profile=
+if [[ -n ${BETTERBIRD_PROFILE_DIR:-} ]]; then
+    roots=("$BETTERBIRD_PROFILE_DIR")
+else
+    roots=(
+        "$HOME/.thunderbird"
+        "$HOME/.betterbird"
+        "$HOME/.var/app/eu.betterbird.Betterbird/.thunderbird"
+    )
+fi
+
+for root in "${roots[@]}"; do
+    [[ -d $root ]] || continue
+    if [[ -f $root/profiles.ini ]]; then
+        if candidate=$(profile_from_root "$root") && [[ -d $candidate ]]; then
+            profile=$candidate
+            break
+        fi
+    elif [[ -f $root/prefs.js || -f $root/user.js || -d $root/ImapMail || -d $root/Mail ]]; then
+        profile=$root
+        break
+    fi
+done
+
+if [[ -z $profile ]]; then
+    printf 'betterbird-prefs: no Betterbird profile found; skipping\n' >&2
+    exit 0
+fi
+
+identity_ids=()
+server_ids=()
+smtp_ids=()
+declare -A identity_email=()
+declare -A server_user=()
+declare -A smtp_user=()
+
+profile_prefs=$profile/prefs.js
+if [[ -f $profile_prefs ]]; then
+    while IFS='|' read -r kind id value; do
+        case $kind in
+            identity)
+                identity_ids+=("$id")
+                identity_email[$id]=$value
+                ;;
+            server)
+                server_ids+=("$id")
+                server_user[$id]=$value
+                ;;
+            smtp)
+                smtp_ids+=("$id")
+                smtp_user[$id]=$value
+                ;;
+        esac
+    done < <(awk -F'", "' '
+        /^user_pref\("mail\.identity\.[^"]+\.useremail",/ {
+            id = $1
+            sub(/^user_pref\("mail\.identity\./, "", id)
+            sub(/\.useremail$/, "", id)
+            value = $2
+            sub(/"\);$/, "", value)
+            printf "identity|%s|%s\n", id, value
+            next
+        }
+        /^user_pref\("mail\.server\.[^"]+\.userName",/ {
+            id = $1
+            sub(/^user_pref\("mail\.server\./, "", id)
+            sub(/\.userName$/, "", id)
+            value = $2
+            sub(/"\);$/, "", value)
+            printf "server|%s|%s\n", id, value
+            next
+        }
+        /^user_pref\("mail\.smtpserver\.[^"]+\.username",/ {
+            id = $1
+            sub(/^user_pref\("mail\.smtpserver\./, "", id)
+            sub(/\.username$/, "", id)
+            value = $2
+            sub(/"\);$/, "", value)
+            printf "smtp|%s|%s\n", id, value
+        }
+    ' "$profile_prefs")
+fi
+
+declare -A display_by_email=()
+declare -A smtp_desc_by_email=()
+while IFS=$'\t' read -r email display description; do
+    [[ -n ${email:-} ]] || continue
+    [[ $email == \#* ]] && continue
+    [[ -n ${display:-} ]] || {
+        printf 'betterbird-prefs: %s: missing display name for %s\n' "$names_file" "$email" >&2
+        exit 1
+    }
+    [[ -z ${display_by_email[$email]+x} ]] || {
+        printf 'betterbird-prefs: %s: duplicate email %s\n' "$names_file" "$email" >&2
+        exit 1
+    }
+    display_by_email[$email]=$display
+    smtp_desc_by_email[$email]=${description:-}
+done < "$names_file"
+
+js_escape() {
+    local value=$1
+    value=${value//\\/\\\\}
+    value=${value//\"/\\\"}
+    printf '%s' "$value"
+}
+
+target=$profile/user.js
+marker='// Managed by dotfiles bin/betterbird-prefs; do not edit.'
+if [[ -f $target ]]; then
+    IFS= read -r first_line < "$target" || first_line=
+    if [[ $first_line != "$marker" ]]; then
+        printf 'betterbird-prefs: refusing to overwrite unmanaged %s\n' "$target" >&2
+        exit 1
+    fi
+fi
+
+tmp=$(mktemp "$profile/.user.js.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+
+{
+    printf '%s\n' "$marker"
+    printf '%s\n' '// Source: betterbird/prefs.js and betterbird/names.tsv in the dotfiles repo.'
+    cat "$prefs_file"
+    printf '\n// Account, identity and SMTP labels mapped by email address.\n'
+
+    for id in "${identity_ids[@]}"; do
+        email=${identity_email[$id]}
+        name=${display_by_email[$email]-}
+        [[ -n $name ]] || continue
+        printf 'user_pref("mail.identity.%s.fullName", "%s");\n' "$id" "$(js_escape "$name")"
+    done
+
+    for id in "${server_ids[@]}"; do
+        email=${server_user[$id]}
+        name=${display_by_email[$email]-}
+        [[ -n $name ]] || continue
+        printf 'user_pref("mail.server.%s.name", "%s");\n' "$id" "$(js_escape "$name")"
+    done
+
+    for id in "${smtp_ids[@]}"; do
+        email=${smtp_user[$id]}
+        description=${smtp_desc_by_email[$email]-}
+        [[ -n $description ]] || continue
+        printf 'user_pref("mail.smtpserver.%s.description", "%s");\n' "$id" "$(js_escape "$description")"
+    done
+} > "$tmp"
+
+mv -f -- "$tmp" "$target"
+trap - EXIT
+printf 'betterbird-prefs: wrote %s\n' "$target"

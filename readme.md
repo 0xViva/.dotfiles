@@ -36,6 +36,7 @@ packages.yaml     # system packages + stow targets per OS
 mise/config.toml  # user CLI tool versions, installed by setup after stow
 stow.fish         # symlink targets: .ssh→~/.ssh, hypr→~/.config/hypr, obsidian→~/obsidian/August, rest→~/.config/<name>
 bin/              # helper scripts (stowed to ~/.config/bin, on PATH via fish)
+betterbird/       # shared Betterbird prefs + email→label map, applied by bin/betterbird-prefs
 docs/             # human notes (pstack setup)
 rclone/           # non-secret rclone settings (secrets live in the gitignored .env)
 <config dirs>/    # one stowed folder per app (hypr, noctalia, nvim, rex, …)
@@ -59,7 +60,10 @@ Every tracked dir is either stowed above, or deliberate:
 `udev/` = root-installed rule, `obsidian/` = vault settings stowed into
 `~/obsidian/August` (LiveSync credentials are gitignored), `rclone/` = settings
 env read by the mount service and `rclone-backup` (secrets live in the
-gitignored `.env`; see `.env.example`). `hypr/` and `noctalia/` are stowed on
+gitignored `.env`; see `.env.example`). `betterbird/` holds portable shared
+preferences and email-to-display-name mappings; `bin/betterbird-prefs` turns
+them into `user.js` in the active profile without copying profile-local IDs or
+credentials. `hypr/` and `noctalia/` are stowed on
 every Arch target; on archmac the hardware layer's own hypr files are adopted
 by stow first. Plain Arch also stows `noctalia-desktop/`, which disables idle
 suspend on the desktop; archmac keeps its laptop suspend.

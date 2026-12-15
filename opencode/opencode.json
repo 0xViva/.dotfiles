@@ -26,6 +26,10 @@
         ],
         "protocol": "legacy",
         "disabled": false
+      },
+      "nightmail": {
+        "type": "remote",
+        "url": "https://nightmail.dev/mcp"
       }
     }
   }

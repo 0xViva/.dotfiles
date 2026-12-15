@@ -184,6 +184,9 @@ STOW_FOLDERS=$(get stow | paste -sd, -) \
     FORCE_STOW=$(get force_stow | paste -sd, -) \
     DOTFILES=$DOTFILES fish "$DOTFILES/stow.fish"
 
+echo "Syncing Betterbird preferences..."
+"$DOTFILES/bin/betterbird-prefs"
+
 if ! fish -c 'type -q mise'; then
     echo "mise not found. Make sure packages.yaml installs it for $OS_TYPE."
     exit 1
