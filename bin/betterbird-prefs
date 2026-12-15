@@ -183,13 +183,14 @@ trap 'rm -f "$tmp"' EXIT
     printf '%s\n' "$marker"
     printf '%s\n' '// Source: betterbird/prefs.js and betterbird/names.tsv in the dotfiles repo.'
     cat "$prefs_file"
-    printf '\n// Account, identity and SMTP labels mapped by email address.\n'
+    printf '\n// Account labels mapped by email address, and signatures above the quote.\n'
 
     for id in "${identity_ids[@]}"; do
         email=${identity_email[$id]}
         name=${display_by_email[$email]-}
         [[ -n $name ]] || continue
         printf 'user_pref("mail.identity.%s.fullName", "%s");\n' "$id" "$(js_escape "$name")"
+        printf 'user_pref("mail.identity.%s.sig_bottom", false);\n' "$id"
     done
 
     for id in "${server_ids[@]}"; do

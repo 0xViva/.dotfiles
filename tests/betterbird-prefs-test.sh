@@ -104,6 +104,10 @@ check_contains "maps identity name by email" \
     'user_pref("mail.identity.id41.fullName", "August hos Teknologipunktet");' "$user_js"
 check_contains "maps info identity name" \
     'user_pref("mail.identity.id42.fullName", "Info fra Teknologipunktet");' "$user_js"
+check_contains "places mapped signatures above the quote" \
+    'user_pref("mail.identity.id41.sig_bottom", false);' "$user_js"
+check_not_contains "skips unknown identity signature placement" \
+    'mail.identity.id43.sig_bottom' "$user_js"
 check_contains "maps server name by username" \
     'user_pref("mail.server.server9.name", "Teknologipunktet Faktura");' "$user_js"
 check_contains "maps smtp description by username" \
