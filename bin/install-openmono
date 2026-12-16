@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Install OpenMono (normal width) and OpenMono Nerd for the current user.
+# Source: https://openmono.com/ (SIL Open Font License 1.1).
+set -euo pipefail
+
+version=${OPENMONO_VERSION:-1.002}
+
+if [[ $(uname -s) == Darwin ]]; then
+    font_root="$HOME/Library/Fonts"
+else
+    font_root="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+fi
+openmono_root="$font_root/openmono"
+base_dir="$openmono_root/OpenMono"
+nerd_dir="$openmono_root/OpenMonoNerd"
+marker="$openmono_root/VERSION"
+
+if [[ -f $marker && $(<"$marker") == "$version" &&
+      -d $base_dir/ttf && -d $nerd_dir/ttf ]]; then
+    echo "OpenMono $version already installed in $openmono_root"
+    exit 0
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+release="https://github.com/anomalyco/openmono/releases/download/v$version"
+
+echo "Downloading OpenMono $version..."
+curl -fsSL --retry 3 -o "$tmp/base.zip" "$release/OpenMono-$version.zip"
+curl -fsSL --retry 3 -o "$tmp/nerd.zip" "$release/OpenMonoNerd-$version.zip"
+
+extract() {
+    local archive=$1 dest=$2
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -q "$archive" -d "$dest"
+    elif command -v bsdtar >/dev/null 2>&1; then
+        bsdtar -xf "$archive" -C "$dest"
+    else
+        printf 'install-openmono: need unzip or bsdtar to extract %s\n' "$archive" >&2
+        return 1
+    fi
+}
+
+mkdir -p "$tmp/base" "$tmp/nerd"
+extract "$tmp/base.zip" "$tmp/base"
+extract "$tmp/nerd.zip" "$tmp/nerd"
+
+base_src="$tmp/base/OpenMono-$version"
+nerd_src="$tmp/nerd/OpenMonoNerd-$version"
+[[ -d $base_src/ttf ]] || {
+    printf 'install-openmono: missing %s\n' "$base_src/ttf" >&2
+    exit 1
+}
+[[ -d $nerd_src/ttf ]] || {
+    printf 'install-openmono: missing %s\n' "$nerd_src/ttf" >&2
+    exit 1
+}
+
+rm -rf "$base_dir" "$nerd_dir"
+mkdir -p "$base_dir/ttf" "$nerd_dir/ttf"
+
+# Install the normal width of OpenMono; condensed widths stay in the release.
+find "$base_src/ttf" -maxdepth 1 -type f -name '*.ttf' \
+    ! -name '*Condensed*' -exec cp {} "$base_dir/ttf/" \;
+cp "$base_src/OFL.txt" "$base_dir/"
+
+cp "$nerd_src/ttf/"*.ttf "$nerd_dir/ttf/"
+cp "$nerd_src/OFL.txt" "$nerd_src/NERD-FONTS.md" "$nerd_dir/"
+cp -R "$nerd_src/licenses" "$nerd_dir/"
+
+printf '%s\n' "$version" > "$marker"
+
+if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$font_root"
+fi
+echo "Installed OpenMono $version in $openmono_root"

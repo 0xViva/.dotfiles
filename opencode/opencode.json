@@ -30,6 +30,12 @@
       "nightmail": {
         "type": "remote",
         "url": "https://nightmail.dev/mcp"
+      },
+      "baku": {
+        "type": "local",
+        "command": ["ba", "mcp"],
+        "cwd": "~",
+        "pool": true
       }
     }
   }

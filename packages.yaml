@@ -41,6 +41,7 @@ arch:
     - bin
     - assets
     - ghostty
+    - fontconfig
     - nvim
     - starship
     - git
@@ -105,6 +106,7 @@ archmac:
     - mise
     - hypr
     - noctalia
+    - fontconfig
     - assets
     - systemd
     - obsidian
@@ -135,6 +137,7 @@ macos:
     - bin
     - git
     - ghostty
+    - fontconfig
     - nvim
     - starship
     - opencode

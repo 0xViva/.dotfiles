@@ -1,4 +1,7 @@
 {
   "theme": "obsidian",
-  "showRibbon": true
+  "showRibbon": true,
+  "interfaceFontFamily": "OpenMono",
+  "textFontFamily": "OpenMono",
+  "monospaceFontFamily": "OpenMono"
 }

@@ -37,6 +37,7 @@ mise/config.toml  # user CLI tool versions, installed by setup after stow
 stow.fish         # symlink targets: .ssh→~/.ssh, hypr→~/.config/hypr, obsidian→~/obsidian/August, rest→~/.config/<name>
 bin/              # helper scripts (stowed to ~/.config/bin, on PATH via fish)
 betterbird/       # shared Betterbird prefs + email→label map, applied by bin/betterbird-prefs
+fontconfig/       # OpenMono as the user-level default for generic font families
 docs/             # human notes (pstack setup)
 rclone/           # non-secret rclone settings (secrets live in the gitignored .env)
 <config dirs>/    # one stowed folder per app (hypr, noctalia, nvim, rex, …)

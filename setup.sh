@@ -184,6 +184,9 @@ STOW_FOLDERS=$(get stow | paste -sd, -) \
     FORCE_STOW=$(get force_stow | paste -sd, -) \
     DOTFILES=$DOTFILES fish "$DOTFILES/stow.fish"
 
+echo "Installing OpenMono fonts..."
+"$DOTFILES/bin/install-openmono"
+
 echo "Syncing Betterbird preferences..."
 "$DOTFILES/bin/betterbird-prefs"
 
