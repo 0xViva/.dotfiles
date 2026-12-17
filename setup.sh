@@ -228,6 +228,14 @@ elif [[ "$OS_TYPE" == "archmac" ]]; then
     if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
         systemctl --user daemon-reload
         systemctl --user enable --now power-profile-watch.service
+        # Google Drive mounts on both targets; the monthly backup timers are
+        # desktop-only and stay disabled here.
+        if [[ -f "$DOTFILES/.env" ]]; then
+            systemctl --user enable --now rclone-drive.service
+        else
+            echo "rclone-drive.service not started: create $DOTFILES/.env, then run"
+            echo "  systemctl --user enable --now rclone-drive.service"
+        fi
         # The extra desktop user services are not part of this setup; mask
         # them so the other session cannot start them either.
         for unit in \
@@ -246,6 +254,9 @@ elif [[ "$OS_TYPE" == "archmac" ]]; then
     else
         echo "No user session; run after logging in:"
         echo "  systemctl --user enable --now power-profile-watch.service"
+        if [[ -f "$DOTFILES/.env" ]]; then
+            echo "  systemctl --user enable --now rclone-drive.service"
+        fi
     fi
     rm -f "$HOME/.config/systemd/user/graphical-session.target.wants/superwhisper.service"
 

@@ -89,6 +89,8 @@ archmac:
     - libnotify
     - xdg-desktop-portal-gtk
     - xdg-desktop-portal-hyprland
+    - rclone
+    - fuse3
   force_stow:
     - fish
     - git

@@ -47,8 +47,10 @@ rclone/           # non-secret rclone settings (secrets live in the gitignored .
 
 `packages.yaml` owns system packages and AUR packages. That covers the desktop,
 fish, stow, git, gpg, systemd integration, and rclone because the user service
-calls `/usr/bin/rclone`. `mise/config.toml` owns user CLI tools, with pinned or
-`latest` versions. `setup.sh` runs `mise install` after stowing on every target.
+calls `/usr/bin/rclone`. The rclone Google Drive mount is enabled on both Arch
+targets; the monthly `rclone-backup` and `obsidian-backup` timers are only
+enabled on the plain Arch desktop. `mise/config.toml` owns user CLI tools, with
+pinned or `latest` versions. `setup.sh` runs `mise install` after stowing on every target.
 Arch Linux ARM has no `mise` package, so archmac installs the upstream CLI into
 `~/.local/bin`; the hardware layer's tool config is left alone. Fish activates
 mise for interactive shells and puts the shims on PATH before the tty1 session
