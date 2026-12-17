@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Snapshot the Obsidian vault one-way to Google Drive:
+#   gdrive:Obsidian/YYYY-MM-DD_HH-MM-SS
+#
+# Every run creates a new dated snapshot and old snapshots are kept, so any
+# month can be restored by copying it back into ~/obsidian/August. Symlinks
+# are followed so the stowed .obsidian settings are backed up as real files.
+#
+# rclone runs with an empty config (--config=) and reads everything from the
+# environment: non-secret settings from rclone/rclone.env, secrets from the
+# repo-root .env. Nothing secret is ever written to disk.
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+# shellcheck source=/dev/null
+set -a; source "$repo_root/rclone/rclone.env"; set +a
+
+if [[ ! -f "$repo_root/.env" ]]; then
+    echo "obsidian-backup: $repo_root/.env not found — copy .env.example and fill it in." >&2
+    exit 1
+fi
+# shellcheck source=/dev/null
+set -a; source "$repo_root/.env"; set +a
+
+if [[ -z "${RCLONE_CONFIG_GDRIVE_TOKEN:-}" ]]; then
+    echo "obsidian-backup: RCLONE_CONFIG_GDRIVE_TOKEN is not set in $repo_root/.env" >&2
+    exit 1
+fi
+
+vault="${OBSIDIAN_VAULT:-$HOME/obsidian/August}"
+remote="${OBSIDIAN_BACKUP_REMOTE:-gdrive:Obsidian}"
+
+if [[ ! -d "$vault" ]]; then
+    echo "obsidian-backup: vault directory not found: $vault" >&2
+    exit 1
+fi
+
+snapshot="$(date +%Y-%m-%d_%H-%M-%S)"
+dest="${remote%/}/$snapshot"
+
+# If the upload or verification fails, remove the incomplete snapshot so a
+# partial backup is never left behind as a restorable month.
+backup_ok=false
+cleanup() {
+    if [[ "$backup_ok" != true && -n "$dest" ]]; then
+        echo "obsidian-backup: backup failed; removing incomplete snapshot $dest" >&2
+        rclone --config= purge "$dest" >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT
+
+echo "Backing up $vault -> $dest"
+
+rclone --config= copy "$vault" "$dest" \
+    --copy-links \
+    --create-empty-src-dirs \
+    --transfers 2 \
+    --checkers 4 \
+    --stats-one-line \
+    --stats 15s
+
+rclone --config= check "$vault" "$dest" \
+    --one-way \
+    --copy-links
+
+backup_ok=true
+echo "Done: $dest"

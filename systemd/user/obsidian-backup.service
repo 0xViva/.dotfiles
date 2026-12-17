@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up Obsidian vault to Google Drive
+Documentation=man:rclone(1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.dotfiles/bin/obsidian-backup
+IOSchedulingClass=idle
+CPUWeight=20
+Nice=10

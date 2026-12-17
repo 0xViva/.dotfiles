@@ -212,10 +212,10 @@ if [[ "$OS_TYPE" == "arch" ]]; then
     systemctl --user daemon-reload
     if [[ -f "$DOTFILES/.env" ]]; then
         systemctl --user enable --now rclone-drive.service
-        systemctl --user enable --now rclone-backup.timer
+        systemctl --user enable --now rclone-backup.timer obsidian-backup.timer
     else
-        echo "rclone-drive.service / rclone-backup.timer not started: create $DOTFILES/.env, then run"
-        echo "  systemctl --user enable --now rclone-drive.service rclone-backup.timer"
+        echo "rclone-drive.service / rclone-backup.timer / obsidian-backup.timer not started: create $DOTFILES/.env, then run"
+        echo "  systemctl --user enable --now rclone-drive.service rclone-backup.timer obsidian-backup.timer"
     fi
     if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         echo "We're on arch, reload hyprland config after setup."

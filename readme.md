@@ -60,8 +60,8 @@ Every tracked dir is either stowed above, or deliberate:
 `docs/` = human notes (not stowed), `gpg/` = setup script run by `setup.sh`,
 `udev/` = root-installed rule, `obsidian/` = vault settings stowed into
 `~/obsidian/August` (LiveSync credentials are gitignored), `rclone/` = settings
-env read by the mount service and `rclone-backup` (secrets live in the
-gitignored `.env`; see `.env.example`). `betterbird/` holds portable shared
+env read by the mount service, `rclone-backup`, and `obsidian-backup` (secrets
+live in the gitignored `.env`; see `.env.example`). `betterbird/` holds portable shared
 preferences and email-to-display-name mappings; `bin/betterbird-prefs` turns
 them into `user.js` in the active profile without copying profile-local IDs or
 credentials. `hypr/` and `noctalia/` are stowed on
